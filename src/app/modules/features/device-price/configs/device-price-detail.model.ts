@@ -3,6 +3,7 @@ export interface DevicePriceDetailModel {
   deviceCode: string;
   type: string;
   price: number;
+  topup?: number | null;
   fromDate: Date | string | null;
   toDate: Date | string | null;
 }

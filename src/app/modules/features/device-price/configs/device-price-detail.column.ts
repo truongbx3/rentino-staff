@@ -25,6 +25,12 @@ export const devicePriceDetailColumns = [
     type: 'number'
   },
   {
+    title: 'Trợ giá',
+    key: 'topup',
+    width: '120px',
+    type: 'number'
+  },
+  {
     title: 'Từ ngày',
     key: 'fromDate',
     width: '120px',

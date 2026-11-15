@@ -52,6 +52,7 @@ export class DevicePriceDetailModalComponent implements OnInit {
       id: [null],
       type: [null, [Validators.required]],
       price: [0, [Validators.required, Validators.min(0)]],
+      topup: [0],
       fromDate: [null],
       toDate: [null]
     });
@@ -115,7 +116,7 @@ export class DevicePriceDetailModalComponent implements OnInit {
   // --- Form Logic ---
   onAdd(): void {
     this.isEditing = false;
-    this.form.reset({ price: 0 });
+    this.form.reset({ price: 0, topup: 0 });
     this.isFormVisible = true;
   }
 

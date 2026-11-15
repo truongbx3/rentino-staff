@@ -624,11 +624,16 @@ export class DeviceAddUpdateAdvancedComponent implements OnInit, OnDestroy {
                     devicePayload.finalSummary = formValue.osVersion === 'Có lên nguồn' ? 'LOAI_1' : 'LOAI_2';
                     devicePayload.osVersion = null;
                 }
-                // Dùng staffSaveWithShipment khi đến từ màn vận đơn (fromShipmentDetail được giữ qua sessionStorage)
-                const useStaffSave = this.fromShipmentDetail;
+                // Dùng staffSaveWithShipment khi đến từ màn vận đơn HOẶC khi đang chỉnh sửa thiết bị có sẵn (isEditMode / có deviceId)
+                // để luôn giữ luồng nhân viên kiểm tra (VERIFIED), tránh gọi saveDeviceInfor làm reset status về processing
+                const useStaffSave = this.fromShipmentDetail || this.isEditMode || !!this.deviceId;
+                const payloadToSend: any = {
+                    ...devicePayload,
+                    id: this.deviceId || devicePayload.id
+                };
                 return useStaffSave
-                    ? this.deviceCheckService.staffSaveWithShipment(devicePayload)
-                    : this.deviceCheckService.saveDeviceInfor(devicePayload);
+                    ? this.deviceCheckService.staffSaveWithShipment(payloadToSend)
+                    : this.deviceCheckService.saveDeviceInfor(payloadToSend);
             }),
             concatMap((res: any) => {
                 if (res?.code !== '00') {
