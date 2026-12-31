@@ -1,0 +1,25 @@
+<app-breadcrumb [showBackButton]="false"></app-breadcrumb>
+<div class="my-3">
+  <h3 style="color: var(--text-primary)" class="fw-bold">Sửa giá máy</h3>
+  <span class="text-muted">Tìm theo mã giao dịch cửa hàng gửi. Sửa trước khi gửi VCM lần 1, hoặc sau khi Rentino xác minh và trước khi gửi lần 2.</span>
+</div>
+
+<app-table-custom [columns]="columns" [data]="devices" [pageIndex]="pageIndex" [pageSize]="pageSize" [total]="total"
+  [actionTemplate]="actionTpl" (search)="onSearch($event)" (pageIndexChange)="onPageIndexChange($event)"
+  (pageSizeChange)="onPageSizeChange($event)">
+</app-table-custom>
+
+<ng-template #actionTpl let-row>
+  <div class="text-center">
+    <span *ngIf="canEdit(row); else locked" class="cursor-pointer" style="color: #fa8c16" nz-tooltip
+      nzTooltipTitle="Sửa giá" (click)="priceModal.open(row.transactionId)">
+      <i class="bi bi-cash-coin fs-5"></i>
+    </span>
+    <ng-template #locked>
+      <i class="bi bi-lock text-muted" nz-tooltip
+        [nzTooltipTitle]="row.finalSummary ? 'Trạng thái này không sửa giá được' : 'Máy chưa chấm loại'"></i>
+    </ng-template>
+  </div>
+</ng-template>
+
+<app-update-price-modal #priceModal (saved)="load()"></app-update-price-modal>

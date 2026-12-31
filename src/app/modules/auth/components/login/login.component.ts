@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { finalize } from 'rxjs/operators';
 import { AuthService } from 'src/app/core/services/auth.service';
@@ -24,9 +24,16 @@ export class LoginComponent {
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router,
+    private route: ActivatedRoute,
     private message: NzMessageService,
     private loading: LoadingService
   ) {}
+
+  /** Trang đang mở dở trước khi đăng nhập. Chỉ nhận đường dẫn trong CMS, không nhận địa chỉ trang khác. */
+  private get returnUrl(): string {
+    const url = this.route.snapshot.queryParamMap.get('returnUrl') || '';
+    return /^\/(?![\/\\])/.test(url) ? url : '/device-check';
+  }
 
   submit(): void {
     if (this.form.invalid) {
@@ -43,7 +50,7 @@ export class LoginComponent {
           if (res.code === '00') {
             this.authService.saveAuth(res.data);
             this.message.success('Đăng nhập thành công');
-            this.router.navigate(['/device-check']);
+            this.router.navigateByUrl(this.returnUrl);
           } else {
             this.message.error('Đăng nhập thất bại');
           }

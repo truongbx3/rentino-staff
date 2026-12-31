@@ -1,0 +1,61 @@
+<nz-modal [(nzVisible)]="visible" [nzTitle]="pending ? 'Duyệt giá máy' : 'Sửa giá máy'" [nzFooter]="footer"
+  (nzOnCancel)="visible = false">
+  <ng-container *nzModalContent>
+    <div *ngIf="device">
+      <p class="mb-1">Mã giao dịch: <b style="word-break: break-all">{{ device.transactionId }}</b></p>
+
+      <div *ngIf="pending" class="mt-2 p-2" style="background: rgba(250, 140, 22, 0.12); border-radius: 6px">
+        <p class="mb-1"><b>Cửa hàng xin giá: {{ request.requestedPrice | currency : 'VND' : 'symbol' : '1.0-0' }}</b>
+          (hiện tại {{ device.price || 0 | currency : 'VND' : 'symbol' : '1.0-0' }}, đều gồm topup)</p>
+        <p class="mb-1">Máy: {{ device.deviceName }}, IMEI {{ request.imei }}</p>
+        <p class="mb-1">Lý do: {{ request.reason }}</p>
+        <p class="mb-0">Người xin: {{ request.staffName }}, {{ request.storeName }}</p>
+      </div>
+      <p *ngIf="request?.previous as p" id="previousNegotiation" class="mt-2 mb-0 p-2" style="background: rgba(24, 144, 255, 0.12); border-radius: 6px">
+        <b>Khách này đã từng đàm phán giá</b> ở {{ p.count }} đơn khác. Gần nhất {{ p.requestedDate | date : 'dd/MM/yyyy' }}:
+        xin {{ p.requestedPrice | currency : 'VND' : 'symbol' : '1.0-0' }}, {{ previousResult }}.</p>
+      <p *ngIf="request?.state === 'CANCELLED'" class="mt-2 mb-0 text-danger">{{ closedText }}</p>
+      <p *ngIf="request?.state === 'EXPIRED'" class="mt-2 mb-0 text-danger">Giá đã duyệt quá 24 giờ mà khách chưa đổi máy. Cửa hàng cần chấm lại máy.</p>
+      <p *ngIf="request?.state === 'REJECTED'" class="mt-2 mb-0 text-danger">Yêu cầu xin giá đã bị từ chối: {{ request.rejectReason }}</p>
+      <p *ngIf="!editable" class="mt-2 mb-0 text-danger">{{ waitingForStore ? 'Khách chưa đổi máy: chỉ sửa giá được khi cửa hàng gửi yêu cầu xin giá.'
+        : 'Máy chưa chấm loại hoặc đã gửi VCM, không sửa giá được.' }}</p>
+
+      <ng-container *ngIf="rejecting; else priceForm">
+        <label class="mt-2" for="rejectPriceReason">Lý do từ chối (cửa hàng sẽ thấy) <span class="text-danger">*</span></label>
+        <textarea nz-input id="rejectPriceReason" rows="2" maxlength="500" [(ngModel)]="rejectReason"></textarea>
+      </ng-container>
+
+      <ng-template #priceForm>
+      <label class="mt-2" for="updatePriceGrade">Loại máy</label>
+      <nz-select nzId="updatePriceGrade" class="w-100" [(ngModel)]="grade" (ngModelChange)="onGradeChange()" [nzDisabled]="!editable">
+        <nz-option *ngFor="let g of grades" [nzValue]="g" [nzLabel]="'Loại ' + g.slice(5)"></nz-option>
+      </nz-select>
+      <p class="mb-0 text-muted">Giá bảng: {{ originPrice || 0 | currency : 'VND' : 'symbol' : '1.0-0' }}</p>
+      <p *ngIf="topup" id="updatePriceTopup" class="mb-0 text-muted">Topup: {{ topup | currency : 'VND' : 'symbol' : '1.0-0' }}</p>
+
+      <label class="mt-2" for="updatePriceValue">Giá máy{{ topup ? ', chưa gồm topup' : '' }} (đồng) <span class="text-danger">*</span></label>
+      <input nz-input id="updatePriceValue" type="number" min="1" step="1000" [(ngModel)]="price" />
+
+      <label class="mt-2" for="updatePriceReason">Lý do <span class="text-danger">*</span></label>
+      <textarea nz-input id="updatePriceReason" rows="2" maxlength="500" [(ngModel)]="reason"></textarea>
+
+      <p class="mt-3 mb-0">Giá trả khách:
+        <b>{{ (price || 0) + (topup || 0) | currency : 'VND' : 'symbol' : '1.0-0' }}</b></p>
+      </ng-template>
+    </div>
+  </ng-container>
+</nz-modal>
+
+<ng-template #footer>
+  <ng-container *ngIf="rejecting; else saveButtons">
+    <button nz-button (click)="rejecting = false">Quay lại</button>
+    <button nz-button nzType="primary" nzDanger [nzLoading]="saving" [disabled]="!rejectReason.trim()"
+      (click)="reject()">Xác nhận từ chối</button>
+  </ng-container>
+  <ng-template #saveButtons>
+    <button nz-button (click)="visible = false">Hủy</button>
+    <button *ngIf="pending" nz-button nzDanger (click)="rejecting = true">Từ chối</button>
+    <button nz-button nzType="primary" [nzLoading]="saving" [disabled]="!canSave" (click)="save()">
+      {{ pending ? 'Duyệt giá' : 'Lưu giá' }}</button>
+  </ng-template>
+</ng-template>
