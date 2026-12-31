@@ -39,6 +39,10 @@ const routes: Routes = [
         loadChildren: () => import('./modules/features/device-price/device-price.module').then(m => m.DevicePriceModule)
       },
       {
+        path: 'price-update',
+        loadChildren: () => import('./modules/features/price-update/price-update.module').then(m => m.PriceUpdateModule)
+      },
+      {
         path: 'banner',
         loadChildren: () => import('./modules/features/banner/banner.module').then(m => m.BannerModule)
       }

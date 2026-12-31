@@ -46,6 +46,14 @@ export class DeviceCheckService {
         return this.http.get(`${this.baseUrl}/devicePrice/getModel`, { params });
     }
 
+    getByTransactionId(transactionId: string): Observable<any> {
+        return this.http.get(`${this.contextPath}/getByTransactionId`, { params: { transactionId } });
+    }
+
+    updatePrice(payload: { transaction: string; price: number; reason: string; grade?: string; requestId?: number }): Observable<any> {
+        return this.http.post(`${this.contextPath}/update-price`, payload);
+    }
+
     getDeviceDetail(id: number): Observable<any> {
         const params = new HttpParams().set('ids', id.toString());
         return this.http.get(`${this.contextPath}/findByIds`, { params });
@@ -89,6 +97,14 @@ export class DeviceCheckService {
         return this.http.post(`${this.contextPath}/approve-revaluate`, null, {
             params: { transaction: transactionId }
         });
+    }
+
+    getPriceRequest(transactionId: string): Observable<any> {
+        return this.http.get(`${this.contextPath}/price-request`, { params: { transactionId } });
+    }
+
+    rejectPriceRequest(payload: { transaction: string; reason: string }): Observable<any> {
+        return this.http.post(`${this.contextPath}/price-request/reject`, payload);
     }
 
     saveCheckDeviceInfor(payload: {
