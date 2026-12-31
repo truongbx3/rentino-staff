@@ -112,6 +112,7 @@ export class ShipmentDetailComponent implements OnInit {
                     this.devices = data.map((item: any, index: number) => ({
                         index: index + 1,
                         ...item.deviceInfoShipment,
+                        deviceName: item.marketingName || item.deviceInfoShipment?.deviceName,
                         vcmFinalSummary: item.approveDeviceInfoLog?.finalSummary || null,
                         vcmPrice: item.approveDeviceInfoLog?.price || null
                     }));
