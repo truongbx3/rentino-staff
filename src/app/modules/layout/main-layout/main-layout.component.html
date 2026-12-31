@@ -81,6 +81,17 @@
           class="d-flex align-items-center gap-3 menu-item"
           [class]="isCollapsed ? 'justify-content-center' : ''"
           nz-menu-item
+          [routerLink]="['/report']"
+          routerLinkActive="ant-menu-item-selected"
+        >
+          <i class="bi bi-bar-chart fs-5"></i>
+          <div *ngIf="!isCollapsed">Báo cáo</div>
+        </li>
+        <li
+          style="color: var(--text-primary); cursor: pointer"
+          class="d-flex align-items-center gap-3 menu-item"
+          [class]="isCollapsed ? 'justify-content-center' : ''"
+          nz-menu-item
           [routerLink]="['/banner']"
           routerLinkActive="ant-menu-item-selected"
         >

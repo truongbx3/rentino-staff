@@ -103,6 +103,10 @@ export class DeviceCheckService {
         return this.http.get(`${this.contextPath}/price-request`, { params: { transactionId } });
     }
 
+    getReport(fromDate: string, toDate: string): Observable<any> {
+        return this.http.get(`${this.contextPath}/report`, { params: { fromDate, toDate } });
+    }
+
     rejectPriceRequest(payload: { transaction: string; reason: string }): Observable<any> {
         return this.http.post(`${this.contextPath}/price-request/reject`, payload);
     }

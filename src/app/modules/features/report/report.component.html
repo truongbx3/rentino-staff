@@ -1,0 +1,80 @@
+<app-breadcrumb [showBackButton]="false"></app-breadcrumb>
+<div class="my-3 d-flex flex-wrap align-items-end justify-content-between gap-3">
+  <div>
+    <h3 style="color: var(--text-primary)" class="fw-bold">Báo cáo</h3>
+    <span class="text-muted">Tính theo ngày chấm máy tại cửa hàng.</span>
+  </div>
+  <nz-range-picker [(ngModel)]="range" (ngModelChange)="load()" nzFormat="dd/MM/yyyy" [nzAllowClear]="false">
+  </nz-range-picker>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-sm-6 col-lg-4" *ngFor="let card of cards">
+    <div class="p-3 rounded border h-100">
+      <div class="text-muted">{{ card.title }}</div>
+      <div class="fs-4 fw-bold" style="color: var(--text-primary)">{{ total(card.key) | number }}{{ card.unit }}</div>
+    </div>
+  </div>
+</div>
+
+<h5 class="fw-bold mt-4 mb-1" style="color: var(--text-primary)">So sánh các tháng</h5>
+<div class="text-muted mb-2">
+  {{ lastDay === 31 ? 'Tính trọn tháng' : 'Cùng kỳ: ngày 1 đến ngày ' + lastDay + ' của mỗi tháng' }}, % là so với tháng liền trước.
+</div>
+<nz-table [nzData]="months" nzBordered nzSize="small" [nzFrontPagination]="false" [nzShowPagination]="false"
+  [nzScroll]="{ x: '900px' }">
+  <thead>
+    <tr>
+      <th>Tháng</th>
+      <th class="text-end">Máy đã chấm</th>
+      <th class="text-end">Gửi VCM lần 1</th>
+      <th class="text-end">Tỷ lệ chốt</th>
+      <th class="text-end">Tiền lần 1</th>
+      <th class="text-end">Gửi VCM lần 2</th>
+      <th class="text-end">Tiền lần 2</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let month of months">
+      <td>{{ month.date | date: 'MM/yyyy' }}</td>
+      <td class="text-end">
+        <ng-container *ngTemplateOutlet="changeTpl; context: { $implicit: month.change.checked }"></ng-container>
+        {{ month.checked | number }}
+      </td>
+      <td class="text-end">
+        <ng-container *ngTemplateOutlet="changeTpl; context: { $implicit: month.change.sent1 }"></ng-container>
+        {{ month.sent1 | number }}
+      </td>
+      <td class="text-end">{{ month.rate | percent }}</td>
+      <td class="text-end">
+        <ng-container *ngTemplateOutlet="changeTpl; context: { $implicit: month.change.amount1 }"></ng-container>
+        {{ month.amount1 | number }}
+      </td>
+      <td class="text-end">{{ month.sent2 | number }}</td>
+      <td class="text-end">{{ month.amount2 | number }}</td>
+    </tr>
+  </tbody>
+</nz-table>
+
+<ng-template #changeTpl let-change>
+  <small *ngIf="change !== null" class="me-2" [class.text-success]="change > 0" [class.text-danger]="change < 0">
+    {{ change > 0 ? '+' : '' }}{{ change | percent }}
+  </small>
+</ng-template>
+
+<h5 class="fw-bold mt-4 mb-2" style="color: var(--text-primary)">Theo ngày</h5>
+<nz-table [nzData]="days" nzBordered nzSize="small" [nzFrontPagination]="false" [nzShowPagination]="false"
+  [nzScroll]="{ x: '900px' }">
+  <thead>
+    <tr>
+      <th>Ngày</th>
+      <th class="text-end" *ngFor="let card of cards">{{ card.title }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let day of days">
+      <td>{{ day.day | date: 'dd/MM/yyyy' }}</td>
+      <td class="text-end" *ngFor="let card of cards">{{ day[card.key] | number }}</td>
+    </tr>
+  </tbody>
+</nz-table>
